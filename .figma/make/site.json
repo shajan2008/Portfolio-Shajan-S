@@ -1,0 +1,10 @@
+{
+  "description": "A responsive student portfolio showcasing Shajan S’s background, skills, projects, and contact links to help prospective employers assess internship fit.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
