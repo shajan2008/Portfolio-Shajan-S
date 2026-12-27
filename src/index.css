@@ -1,49 +1,33 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --color-ink: #090e20;
+  --color-panel: #131d37;
+  --color-file: #ffd475;
+  --color-paper: #f6eed9;
+  --color-signal: #ff5b67;
+}
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background: #080a0f;
+    background: #090e20;
     font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
   }
 
   ::selection {
-    background: #2563eb;
-    color: white;
-  }
-}
-
-@layer components {
-  .nav-link {
-    position: relative;
-    transition: color 200ms ease;
+    background: #ffd475;
+    color: #090e20;
   }
 
-  .nav-link:hover {
-    color: white;
-  }
-
-  .nav-link::after {
-    position: absolute;
-    right: 0;
-    bottom: -0.5rem;
-    left: 0;
-    height: 1px;
-    content: "";
-    background: #3b82f6;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 250ms ease;
-  }
-
-  .nav-link:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
+  :is(a, button, summary):focus-visible {
+    outline: 2px solid #ffd475;
+    outline-offset: 4px;
   }
 }
