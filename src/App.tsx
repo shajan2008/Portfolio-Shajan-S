@@ -41,6 +41,37 @@ const skills = [
 ];
 
 const projectTools = ["React.js", "Tailwind CSS"];
+const githubProfile = "https://github.com/shajan2008";
+const githubProjects = [
+  {
+    number: "02",
+    category: "Academic tools",
+    title: "Student Record Manager",
+    description: "A C++ record manager backed by a circular linked list and CSV storage, with both a terminal app and an HTML interface.",
+    tools: ["C++", "HTML", "CSV"],
+    url: `${githubProfile}/Student-record-manager`,
+    artwork: "records",
+  },
+  {
+    number: "03",
+    category: "Productivity",
+    title: "Kanban Pomodoro Timer",
+    description: "A Kanban board for organizing tasks alongside a Pomodoro timer for focused work sessions.",
+    tools: ["Vanilla JavaScript", "HTML", "CSS"],
+    url: `${githubProfile}/Kanban-Pomodoro-`,
+    artwork: "kanban",
+  },
+  {
+    number: "04",
+    category: "Freelance finance",
+    title: "Freelancer Billing Dashboard",
+    description: "An invoice tracker for freelancers billing clients in Germany, Austria, and Switzerland, with EUR/CHF conversion and local browser storage.",
+    tools: ["Vanilla JavaScript", "HTML", "CSS"],
+    url: `${githubProfile}/freelancer-billing-dashboard`,
+    artwork: "billing",
+  },
+] as const;
+
 const email = "shajan072008@gmail.com";
 
 const fieldNotes = [
@@ -216,7 +247,7 @@ function AboutPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {pages.filter(({ id }) => id === "projects" || id === "contact").map(({ id, label }) => (
-                <a href={pageHref(id)} key={id} className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-300/40 px-4 text-sm font-semibold text-blue-200 hover:bg-blue-300/10">
+                <a href={pageHref(id)} key={id} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-300/40 px-4 text-sm font-semibold text-blue-200 hover:bg-blue-300/10">
                   {id === "projects" ? "See my work" : label}
                   <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRight />
@@ -321,31 +352,86 @@ function CopyEmail() {
 }
 
 function ProjectArtwork() {
+  const [failed, setFailed] = useState(false);
+
   return (
-    <div className="flex items-center justify-center bg-[#121b30] p-6 sm:p-10">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 420 282" className="w-full max-w-md">
-        <defs>
-          <pattern id="request-grid" width="21" height="21" patternUnits="userSpaceOnUse">
-            <path d="M21 0H0V21" fill="none" stroke="#2f405f" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width="420" height="282" fill="url(#request-grid)" />
-        <rect x="54" y="29" width="312" height="224" rx="16" fill="#0b1222" stroke="#526992" />
-        <path d="M54 65h312" stroke="#526992" />
-        <circle cx="73" cy="47" r="3" fill="#79aaff" />
-        <circle cx="84" cy="47" r="3" fill="#526992" />
-        <circle cx="95" cy="47" r="3" fill="#526992" />
-        <text x="78" y="109" fill="#e8efff" fontSize="20" fontWeight="700">On-duty requests</text>
-        <rect x="78" y="129" width="264" height="45" rx="8" fill="#172541" />
-        <rect x="78" y="184" width="264" height="45" rx="8" fill="#172541" />
-        <text x="92" y="156" fill="#e8efff" fontSize="14">Student request</text>
-        <text x="92" y="211" fill="#e8efff" fontSize="14">Faculty review</text>
-        <rect x="251" y="140" width="77" height="23" rx="11.5" fill="#263c63" />
-        <rect x="251" y="195" width="77" height="23" rx="11.5" fill="#163e3a" />
-        <text x="289.5" y="155.5" textAnchor="middle" fill="#d7e5ff" fontSize="11">Submitted</text>
-        <text x="289.5" y="210.5" textAnchor="middle" fill="#a6ead4" fontSize="11">Approved</text>
-      </svg>
-    </div>
+    <figure className="flex min-w-0 flex-col justify-center gap-3 border-b border-blue-200/20 bg-[#182953] p-4 sm:p-6 md:border-r md:border-b-0">
+      {failed ? (
+        <div className="grid aspect-video place-items-center border border-blue-200/25 bg-panel p-4 text-center text-sm text-blue-100">
+          Login screenshot unavailable.
+        </div>
+      ) : (
+        <img
+          alt="On Duty Tracker login page with Student, Mentor, and HOD sign-in tabs. The Student tab is selected."
+          src="/assets/on-duty-tracker-login.webp"
+          width={1600}
+          height={909}
+          className="block h-auto w-full rounded-sm border border-blue-200/25"
+          onError={() => setFailed(true)}
+        />
+      )}
+      <figcaption className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-sm text-blue-100">
+        <span className="font-semibold text-file">FIG. 01</span>
+        <span>Student portal · Login screen</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+type GithubProject = (typeof githubProjects)[number];
+
+function ProjectSketch({ artwork }: { artwork: GithubProject["artwork"] }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 240 120" className="mx-auto h-28 w-full max-w-64">
+      <path d="M21 31V15h16m166 0h16v16M21 89v16h16m166 0h16V89" fill="none" stroke="#7392d4" strokeWidth="1.5" />
+      {artwork === "records" ? (
+        <g fill="none" strokeWidth="2">
+          <rect x="53" y="29" width="134" height="70" rx="3" fill="#101b38" stroke="#7392d4" />
+          <path d="M53 47h134m-134 17h134M53 81h134m-94-34v52m52-52v52" stroke="#7392d4" />
+          <path d="M64 38h33m-33 17h13m-13 18h17m-17 17h11m31-35h23m-23 18h19m-19 17h25m28-35h15m-15 18h11m-11 17h15" stroke="#ffd475" strokeLinecap="round" />
+        </g>
+      ) : artwork === "kanban" ? (
+        <g fill="none" strokeWidth="2">
+          <path d="M48 34h38v62H48zm45 0h38v62H93zm45 0h38v62h-38z" fill="#101b38" stroke="#7392d4" />
+          <path d="M56 44h19m26 0h19m26 0h19" stroke="#a7c1ff" strokeLinecap="round" />
+          <path d="M56 55h22v11H56zm0 18h22v11H56zm45-18h22v11h-22z" fill="#304b8c" stroke="#7392d4" />
+          <circle cx="165" cy="72" r="26" fill="#101b38" stroke="#ffd475" />
+          <path d="M165 56v16l9 6" stroke="#ffd475" strokeLinecap="round" />
+        </g>
+      ) : (
+        <g fill="none" strokeWidth="2">
+          <path d="M65 27h92l17 17v54H65z" fill="#101b38" stroke="#7392d4" />
+          <path d="M157 27v17h17M78 43h44m-44 12h29m-29 15h29m-29 14h79" stroke="#7392d4" strokeLinecap="round" />
+          <path d="M116 76V65h8v11zm14 0V57h8v19zm14 0V49h8v27z" fill="#ffd475" stroke="#ffd475" />
+          <path d="M47 51h9m-9 9h9m127 10h10m-10 9h10" stroke="#a7c1ff" strokeLinecap="round" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function GithubProjectCard({ project }: { project: GithubProject }) {
+  return (
+    <article className="flex min-w-0 flex-col border border-blue-200/25 border-t-2 border-t-file bg-panel">
+      <div className="border-b border-blue-200/20 bg-[#182953] px-4 py-3">
+        <ProjectSketch artwork={project.artwork} />
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="font-mono text-sm font-semibold text-file">Case {project.number} / {project.category}</p>
+        <h3 className="mt-2 font-display text-3xl leading-none font-bold uppercase text-paper">{project.title}</h3>
+        <p className="mt-3 text-sm leading-6 text-slate-300">{project.description}</p>
+        <ul aria-label="Tech stack" className="mt-4 flex flex-wrap gap-2 pb-4">
+          {project.tools.map((tool) => (
+            <li key={tool} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-slate-200">{tool}</li>
+          ))}
+        </ul>
+        <div className="mt-auto">
+          <a href={project.url} aria-label={`View ${project.title} on GitHub`} className="group inline-flex min-h-11 items-center gap-2 rounded-sm border border-file/50 px-3 text-sm font-semibold text-file hover:bg-file hover:text-ink">
+            View on GitHub <ArrowUpRight />
+          </a>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -378,7 +464,7 @@ export default function App() {
                   {item.label}
                 </span>
               ) : (
-                <a key={item.id} className="inline-flex min-h-11 items-center px-1 text-slate-300 hover:text-white hover:underline hover:underline-offset-8" href={pageHref(item.id)}>
+                <a key={item.id} className="inline-flex min-h-11 items-center px-1 text-slate-300 hover:text-white hover:underline hover:underline-offset-8" href={pageHref(item.id)} target="_blank" rel="noopener noreferrer">
                   {item.label}<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ),
@@ -403,7 +489,7 @@ export default function App() {
                   A second-year college student building web projects and exploring machine learning.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <a href={pageHref("projects")} className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
+                  <a href={pageHref("projects")} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
                     View projects<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight />
                   </a>
                   <p className="flex items-center gap-2 text-sm text-blue-100"><span aria-hidden="true" className="size-2 bg-signal" /> Open to internships</p>
@@ -417,7 +503,7 @@ export default function App() {
             </div>
             <nav aria-label="Explore the portfolio" className="mt-4 grid gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
               {pages.map((item) => (
-                <a key={item.id} href={pageHref(item.id)} className="group border border-blue-200/25 border-t-2 border-t-[#597bd2] bg-panel p-4 hover:border-file hover:bg-[#202f57] sm:p-5">
+                <a key={item.id} href={pageHref(item.id)} target="_blank" rel="noopener noreferrer" className="group border border-blue-200/25 border-t-2 border-t-[#597bd2] bg-panel p-4 hover:border-file hover:bg-[#202f57] sm:p-5">
                   <span className="flex items-center justify-between gap-2 text-file">
                     <span className="font-mono text-sm">FILE {item.number}</span>
                     <ArrowUpRight />
@@ -473,6 +559,15 @@ export default function App() {
                 <ProjectWalkthrough />
               </div>
             </article>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-blue-200/25 pb-2">
+              <h2 className="font-display text-3xl font-bold uppercase text-paper">More from GitHub</h2>
+              <a href={`${githubProfile}?tab=repositories`} className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-file hover:text-paper hover:underline">
+                All repositories <ArrowUpRight />
+              </a>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {githubProjects.map((project) => <GithubProjectCard key={project.url} project={project} />)}
+            </div>
           </div>
         </section>
         )}
@@ -502,7 +597,7 @@ export default function App() {
             <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-3">
               {[
                 ["Email", email, `mailto:${email}`],
-                ["GitHub", "github.com/shajan2008", "https://github.com/shajan2008"],
+                ["GitHub", "github.com/shajan2008", githubProfile],
                 ["LinkedIn", "linkedin.com/in/shajan-s-31424a3b4", "https://www.linkedin.com/in/shajan-s-31424a3b4"],
               ].map(([label, value, href]) => (
                 <a
