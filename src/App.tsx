@@ -403,7 +403,7 @@ export default function App() {
                   A second-year college student building web projects and exploring machine learning.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <a href={pageHref("projects")} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
+                  <a href={pageHref("projects")} className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
                     View projects<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight />
                   </a>
                   <p className="flex items-center gap-2 text-sm text-blue-100"><span aria-hidden="true" className="size-2 bg-signal" /> Open to internships</p>
