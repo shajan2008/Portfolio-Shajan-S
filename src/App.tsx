@@ -247,7 +247,7 @@ function AboutPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {pages.filter(({ id }) => id === "projects" || id === "contact").map(({ id, label }) => (
-                <a href={pageHref(id)} key={id} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-300/40 px-4 text-sm font-semibold text-blue-200 hover:bg-blue-300/10">
+                <a href={pageHref(id)} key={id} className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-300/40 px-4 text-sm font-semibold text-blue-200 hover:bg-blue-300/10">
                   {id === "projects" ? "See my work" : label}
                   <span className="sr-only"> (opens in a new tab)</span>
                   <ArrowUpRight />
@@ -464,7 +464,7 @@ export default function App() {
                   {item.label}
                 </span>
               ) : (
-                <a key={item.id} className="inline-flex min-h-11 items-center px-1 text-slate-300 hover:text-white hover:underline hover:underline-offset-8" href={pageHref(item.id)} target="_blank" rel="noopener noreferrer">
+                <a key={item.id} className="inline-flex min-h-11 items-center px-1 text-slate-300 hover:text-white hover:underline hover:underline-offset-8" href={pageHref(item.id)}>
                   {item.label}<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ),
@@ -489,7 +489,7 @@ export default function App() {
                   A second-year college student building web projects and exploring machine learning.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <a href={pageHref("projects")} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
+                  <a href={pageHref("projects")} className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
                     View projects<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight />
                   </a>
                   <p className="flex items-center gap-2 text-sm text-blue-100"><span aria-hidden="true" className="size-2 bg-signal" /> Open to internships</p>
@@ -503,7 +503,7 @@ export default function App() {
             </div>
             <nav aria-label="Explore the portfolio" className="mt-4 grid gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
               {pages.map((item) => (
-                <a key={item.id} href={pageHref(item.id)} target="_blank" rel="noopener noreferrer" className="group border border-blue-200/25 border-t-2 border-t-[#597bd2] bg-panel p-4 hover:border-file hover:bg-[#202f57] sm:p-5">
+                <a key={item.id} href={pageHref(item.id)} className="group border border-blue-200/25 border-t-2 border-t-[#597bd2] bg-panel p-4 hover:border-file hover:bg-[#202f57] sm:p-5">
                   <span className="flex items-center justify-between gap-2 text-file">
                     <span className="font-mono text-sm">FILE {item.number}</span>
                     <ArrowUpRight />
