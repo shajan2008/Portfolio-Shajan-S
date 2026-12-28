@@ -24,7 +24,7 @@ const skills = [
   },
   {
     group: "AI / Machine Learning",
-    items: ["PyTorch", "NumPy", "pandas", "Seaborn", "Matplotlib", "Ollama"],
+    items: ["PyTorch", "NumPy", "Pandas", "Seaborn", "Matplotlib", "Ollama"],
   },
   {
     group: "Cloud",
@@ -32,7 +32,7 @@ const skills = [
   },
   {
     group: "Spoken Languages",
-    items: ["Japanese (N5)", "German (A1)"],
+    items: ["Tamil (Native)", "English (B1)", "Japanese (N5)", "German (A1)"],
   },
   {
     group: "Currently Learning",
