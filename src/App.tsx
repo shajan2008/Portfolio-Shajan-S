@@ -40,7 +40,7 @@ const skills = [
   },
 ];
 
-const projectTools = ["React.js", "Tailwind CSS"];
+const projectTools = ["React.js", "Tailwind CSS", "Spring Boot"];
 const githubProfile = "https://github.com/shajan2008";
 const githubProjects = [
   {
