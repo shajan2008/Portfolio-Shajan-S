@@ -336,7 +336,7 @@ function AboutPage({ copy, language }: { copy: Copy; language: Language }) {
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
               {copy.about.work}
             </p>
-            <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={`${primaryLink} mt-6`}>
+            <a href={pageHref("projects", language)} className={`${primaryLink} mt-6`}>
               {copy.about.seeWork}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
             </a>
           </div>
@@ -361,7 +361,7 @@ function AboutPage({ copy, language }: { copy: Copy; language: Language }) {
         </div>
         <section aria-labelledby="about-contact" className="mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule pt-5">
           <h2 id="about-contact" className="font-display text-2xl font-semibold text-ink">{copy.pages.contact.title}</h2>
-          <a href={pageHref("contact", language)} target="_blank" rel="noopener noreferrer" className={textLink}>
+          <a href={pageHref("contact", language)} className={textLink}>
             {copy.pages.contact.label}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
           </a>
         </section>
@@ -542,7 +542,7 @@ export default function App() {
                   {copy.pages[item.id].label}
                 </span>
               ) : (
-                <a key={item.id} className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-muted hover:text-signal hover:underline hover:underline-offset-8" href={pageHref(item.id, language)} target="_blank" rel="noopener noreferrer">
+                <a key={item.id} className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-muted hover:text-signal hover:underline hover:underline-offset-8" href={pageHref(item.id, language)}>
                   {copy.pages[item.id].label}<span className="sr-only">{copy.opensTab}</span>
                 </a>
               ),
@@ -569,10 +569,10 @@ export default function App() {
                 </h1>
                 <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted sm:text-xl">{copy.introduction}</p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={primaryLink}>
+                  <a href={pageHref("projects", language)} className={primaryLink}>
                     {copy.viewProjects}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
                   </a>
-                  <a href={pageHref("about", language)} target="_blank" rel="noopener noreferrer" className={textLink}>
+                  <a href={pageHref("about", language)} className={textLink}>
                     {copy.pages.about.label}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
                   </a>
                 </div>
@@ -589,7 +589,7 @@ export default function App() {
                   <p className="font-mono text-sm font-semibold text-signal">{copy.case} {featured.number} / {featured.category}</p>
                   <h3 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{featured.title}</h3>
                   <p className="mt-3 max-w-md text-base leading-7 text-muted">{featured.description}</p>
-                  <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={`${textLink} mt-2`}>
+                  <a href={pageHref("projects", language)} className={`${textLink} mt-2`}>
                     {copy.readCase}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
                   </a>
                 </div>
