@@ -1,33 +1,65 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --color-ink: #090e20;
-  --color-panel: #131d37;
-  --color-file: #ffd475;
-  --color-paper: #f6eed9;
-  --color-signal: #ff5b67;
+  --font-display: "Fraunces", "Noto Sans JP", Georgia, serif;
+  --font-mono: ui-monospace, "Noto Sans JP", monospace;
+  --color-ink: #212936;
+  --color-paper: #f8f5ec;
+  --color-sheet: #fffdf7;
+  --color-note: #eee8da;
+  --color-rule: #d3cbbd;
+  --color-muted: #505961;
+  --color-detective: #243f66;
+  --color-signal: #a12d36;
+  --color-action: #243f66;
+  --color-action-hover: #212936;
+  --color-action-ink: #ffffff;
+  --color-tape: #e0c789;
+  --shadow-paper-offset: 3px 4px 0 #e4dbca;
+  --shadow-paper-photo: 5px 7px 0 #e4dbca;
+  --shadow-paper-detail: 2px 3px 0 #d3cbbd;
 }
 
 @layer base {
   html {
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ink: #f2eee5;
+    --color-paper: #171820;
+    --color-sheet: #22242e;
+    --color-note: #2d303b;
+    --color-rule: #777681;
+    --color-muted: #c1c4cd;
+    --color-detective: #aec9f1;
+    --color-signal: #ff9ba1;
+    --color-action: #b8cff5;
+    --color-action-hover: #d5e4fb;
+    --color-action-ink: #182438;
+    --color-tape: #947649;
+    --shadow-paper-offset: 3px 4px 0 #101118;
+    --shadow-paper-photo: 5px 7px 0 #101118;
+    --shadow-paper-detail: 2px 3px 0 #101118;
+  }
+
   body {
-    background: #090e20;
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: "Manrope", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
   }
 
   ::selection {
-    background: #ffd475;
-    color: #090e20;
+    background: var(--color-action);
+    color: var(--color-action-ink);
   }
 
-  :is(a, button, summary):focus-visible {
-    outline: 2px solid #ffd475;
+  :is(a, button, summary, select):focus-visible {
+    outline: 2px solid var(--color-signal);
     outline-offset: 4px;
   }
 }

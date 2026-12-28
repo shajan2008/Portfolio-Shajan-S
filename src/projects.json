@@ -1,0 +1,92 @@
+{
+  "featured": {
+    "number": "01",
+    "category": "Campus workflow",
+    "title": "On Duty Tracker",
+    "description": "Built for SRM Trichy so students can submit on-duty requests for faculty to review and approve.",
+    "tools": ["React.js", "Tailwind CSS"]
+  },
+  "repositories": [
+    {
+      "number": "02",
+      "category": "Academic tools",
+      "title": "Student Record Manager",
+      "description": "I used a circular linked list to manage student records in C++, saved them as CSV, and added a simple HTML interface alongside the terminal app.",
+      "tools": ["C++", "HTML", "CSV"],
+      "url": "https://github.com/shajan2008/Student-record-manager",
+      "artwork": "records"
+    },
+    {
+      "number": "03",
+      "category": "Productivity",
+      "title": "Kanban Pomodoro Timer",
+      "description": "I put a Kanban board and a Pomodoro timer on the same screen so you can pick a task and start a focus session without switching tools.",
+      "tools": ["Vanilla JavaScript", "HTML", "CSS"],
+      "url": "https://github.com/shajan2008/Kanban-Pomodoro-",
+      "artwork": "kanban"
+    },
+    {
+      "number": "04",
+      "category": "Freelance finance",
+      "title": "Freelancer Billing Dashboard",
+      "description": "I built an invoice tracker for freelancers working with clients in Germany, Austria, and Switzerland. It converts between EUR and CHF and saves records in the browser.",
+      "tools": ["Vanilla JavaScript", "HTML", "CSS"],
+      "url": "https://github.com/shajan2008/freelancer-billing-dashboard",
+      "artwork": "billing"
+    },
+    {
+      "number": "05",
+      "category": "Data analysis",
+      "title": "Weather & Climate Time Series Analyzer",
+      "description": "I used a Python notebook to compare how weather patterns change over time across major cities. NumPy and Pandas handle the data; Matplotlib makes the comparisons visible.",
+      "tools": ["Python", "NumPy", "Pandas", "Matplotlib", "Jupyter Notebook"],
+      "url": "https://github.com/shajan2008/Weather-and-climate-time-series-analyzer",
+      "artwork": "weather"
+    },
+    {
+      "number": "06",
+      "category": "Frontend",
+      "title": "E-commerce Web Page",
+      "description": "I built a responsive storefront to practice presenting a product catalog on both phones and larger screens. The focus is on browsing, not checkout.",
+      "tools": ["React", "Tailwind CSS"],
+      "url": "https://github.com/shajan2008/E-commerce-web-page",
+      "artwork": "storefront"
+    },
+    {
+      "number": "07",
+      "category": "Productivity",
+      "title": "Focus Timer",
+      "description": "This is my React take on a Pomodoro timer. It has separate work, short-break, and long-break modes, an animated progress ring, and a session history.",
+      "tools": ["React", "Tailwind CSS", "Vite"],
+      "url": "https://github.com/shajan2008/focus-timer",
+      "artwork": "timer"
+    },
+    {
+      "number": "08",
+      "category": "Interface experiment",
+      "title": "Cyber Portfolio",
+      "description": "An earlier portfolio where I experimented with a floating navigation bar, a keyboard command palette, and a bilingual interface.",
+      "tools": ["TypeScript", "CSS", "Vite"],
+      "url": "https://github.com/shajan2008/Cyber-Portfolio",
+      "artwork": "portfolio"
+    },
+    {
+      "number": "09",
+      "category": "Early project",
+      "title": "Tic-Tac-Toe in C++",
+      "description": "One of my early C++ exercises: a small implementation of the classic three-in-a-row game.",
+      "tools": ["C++"],
+      "url": "https://github.com/shajan2008/Tic-Tac-Toe-in-C-",
+      "artwork": "game"
+    },
+    {
+      "number": "10",
+      "category": "Early projects",
+      "title": "Calculator & Stopwatch",
+      "description": "Two of my first browser projects, collected in the Full-Stack-Projekt repository. Each is a small, standalone app written with HTML, CSS, and JavaScript.",
+      "tools": ["HTML", "CSS", "Vanilla JavaScript"],
+      "url": "https://github.com/shajan2008/Full-Stack-Projekt",
+      "artwork": "practice"
+    }
+  ]
+}

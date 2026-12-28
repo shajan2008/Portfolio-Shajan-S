@@ -1,8 +1,8 @@
 # Shajan S | Portfolio
 
-A responsive, single-page portfolio website that shows who I am, what I'm learning and the projects I've built. I'm a second-year college student looking for internship opportunities.
+A responsive portfolio that shows who I am, what I'm learning and the projects I've built. I'm a second-year college student looking for internship opportunities.
 
-**Live site:** [add your Vercel link here]
+**Live site:** [portfolio-shajan-s.vercel.app](https://portfolio-shajan-s.vercel.app/)
 
 ## Sections
 
@@ -37,6 +37,8 @@ To create a production build:
 npm run build
 ```
 
+The portfolio is a static Vite site. On Vercel, use the Vite preset and publish `dist`. The theme switch follows the device preference initially and saves a visitor’s override in their browser.
+
 ## Project structure
 
 ```
@@ -44,19 +46,20 @@ npm run build
 │   └── assets/
 │       └── photo.jpg     # profile photo
 ├── src/
-│   └── App.tsx           # all sections and content
+│   ├── App.tsx           # portfolio views
+│   └── projects.json    # bundled project catalog
 └── package.json
 ```
 
 ## Customizing
 
-- Edit the `skills` and `projects` arrays at the top of `src/App.tsx` to update skills and project cards.
+- Edit `skills` in `src/App.tsx` and update project cards in `src/projects.json`.
 - Replace `public/assets/photo.jpg` to change the profile photo.
 - Update the email, GitHub and LinkedIn links in the Contact section.
 
 ## Featured project
 
-**On Duty Tracker:** a web app built for SRM Trichy that lets students submit OD requests for faculty review and approval. Built with React.js, Tailwind CSS and Spring Boot.
+**On Duty Tracker:** a web app built for SRM Trichy that lets students submit OD requests for faculty review and approval. Built with React.js and Tailwind CSS.
 
 ## Contact
 

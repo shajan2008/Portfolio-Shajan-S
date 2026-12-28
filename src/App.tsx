@@ -1,105 +1,190 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { IconType } from "react-icons";
+import { FaJava, FaLanguage } from "react-icons/fa";
+import { SiC, SiCplusplus, SiCss, SiFastapi, SiHtml5, SiJavascript, SiNumpy, SiOllama, SiPandas, SiPython, SiPytorch, SiReact, SiSwift, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { TbChartDots3, TbChartLine } from "react-icons/tb";
+import { VscAzure } from "react-icons/vsc";
+import { projectCatalog, type GithubProject } from "./projectCatalog";
+import { languages, projectTranslations, translations, type Copy, type Language } from "./locale";
 
 const pages = [
-  { id: "about", label: "About", number: "01", summary: "The person behind the work" },
-  { id: "skills", label: "Skills", number: "02", summary: "Tech stack & what I’m learning" },
-  { id: "projects", label: "Projects", number: "03", summary: "The work, case by case" },
-  { id: "contact", label: "Contact", number: "04", summary: "Open a line" },
+  { id: "about", number: "01" },
+  { id: "skills", number: "02" },
+  { id: "projects", number: "03" },
+  { id: "contact", number: "04" },
 ] as const;
 
 type Page = (typeof pages)[number];
 
-function pageHref(page: Page["id"]) {
-  return `?view=${page}`;
+function pageHref(page: Page["id"] | undefined, language: Language) {
+  const query = new URLSearchParams();
+  if (page) query.set("view", page);
+  if (language !== "en") query.set("lang", language);
+  return `?${query}`;
+}
+
+function getLanguage(value: string | null): Language {
+  return languages.find(({ id }) => id === value)?.id ?? "en";
+}
+
+function ThemeToggle({ label }: { label: string }) {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+
+  function toggleTheme() {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    setDark(next === "dark");
+    try {
+      window.localStorage.setItem("shajan-portfolio-theme", next);
+    } catch {
+      // The toggle still works for the current page when storage is unavailable.
+    }
+  }
+
+  return (
+    <button type="button" aria-label={label} title={label} aria-pressed={dark} onClick={toggleTheme} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-md border border-rule bg-sheet text-detective hover:border-detective hover:bg-note aria-pressed:bg-note">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+        {dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></> : <path d="M20.7 15.2A8.5 8.5 0 0 1 8.8 3.3a8.8 8.8 0 1 0 11.9 11.9Z" />}
+      </svg>
+    </button>
+  );
+}
+
+function LanguagePicker({
+  language,
+  label,
+  onChange,
+}: {
+  language: Language;
+  label: string;
+  onChange: (language: Language) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !pickerRef.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open]);
+
+  function closeAndFocus() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  return (
+    <div
+      ref={pickerRef}
+      className="relative shrink-0"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          closeAndFocus();
+        }
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-rule bg-sheet px-2 text-sm font-semibold text-ink hover:border-detective aria-expanded:border-detective aria-expanded:bg-note sm:gap-2 sm:px-3"
+      >
+        <span className="sr-only">{label}: </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="hidden size-4 shrink-0 text-detective min-[400px]:block">
+          <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
+        </svg>
+        <span lang={language}>{languages.find(({ id }) => id === language)?.label}</span>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className={`size-4 text-detective ${open ? "rotate-180" : ""}`}><path d="m4 6 4 4 4-4" /></svg>
+      </button>
+      <div id={panelId} hidden={!open} role="group" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-44 rounded-md border border-rule bg-sheet p-1.5 shadow-paper-offset">
+        {languages.map(({ id, label: name }) => (
+          <button
+            key={id}
+            type="button"
+            lang={id}
+            aria-pressed={id === language}
+            onClick={() => {
+              onChange(id);
+              closeAndFocus();
+            }}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-sm px-3 text-left text-sm font-semibold text-ink hover:bg-paper aria-pressed:bg-note aria-pressed:text-detective"
+          >
+            {name}
+            {id === language && <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="size-4 shrink-0 text-signal"><path d="m3 8 3 3 7-7" /></svg>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 const skills = [
   {
-    group: "Programming Languages",
+    group: "programming",
     items: ["Python", "C", "C++", "Java"],
   },
   {
-    group: "Web Development",
+    group: "web",
     items: ["FastAPI", "HTML5", "CSS", "Tailwind CSS", "React", "TypeScript", "JavaScript"],
   },
   {
-    group: "AI / Machine Learning",
+    group: "ai",
     items: ["PyTorch", "NumPy", "Pandas", "Seaborn", "Matplotlib", "Ollama"],
   },
   {
-    group: "Cloud",
+    group: "cloud",
     items: ["Microsoft Azure"],
   },
   {
-    group: "Spoken Languages",
-    items: ["Tamil (Native)", "English (B1)", "Japanese (N5)", "German (A1)"],
+    group: "spoken",
+    items: [],
   },
   {
-    group: "Currently Learning",
+    group: "learning",
     items: ["Swift", "React Native"],
-  },
-];
-
-const projectTools = ["React.js", "Tailwind CSS", "Spring Boot"];
-const githubProfile = "https://github.com/shajan2008";
-const githubProjects = [
-  {
-    number: "02",
-    category: "Academic tools",
-    title: "Student Record Manager",
-    description: "A C++ record manager backed by a circular linked list and CSV storage, with both a terminal app and an HTML interface.",
-    tools: ["C++", "HTML", "CSV"],
-    url: `${githubProfile}/Student-record-manager`,
-    artwork: "records",
-  },
-  {
-    number: "03",
-    category: "Productivity",
-    title: "Kanban Pomodoro Timer",
-    description: "A Kanban board for organizing tasks alongside a Pomodoro timer for focused work sessions.",
-    tools: ["Vanilla JavaScript", "HTML", "CSS"],
-    url: `${githubProfile}/Kanban-Pomodoro-`,
-    artwork: "kanban",
-  },
-  {
-    number: "04",
-    category: "Freelance finance",
-    title: "Freelancer Billing Dashboard",
-    description: "An invoice tracker for freelancers billing clients in Germany, Austria, and Switzerland, with EUR/CHF conversion and local browser storage.",
-    tools: ["Vanilla JavaScript", "HTML", "CSS"],
-    url: `${githubProfile}/freelancer-billing-dashboard`,
-    artwork: "billing",
   },
 ] as const;
 
+const skillIcons: Partial<Record<string, IconType>> = {
+  Python: SiPython,
+  C: SiC,
+  "C++": SiCplusplus,
+  Java: FaJava,
+  FastAPI: SiFastapi,
+  HTML5: SiHtml5,
+  CSS: SiCss,
+  "Tailwind CSS": SiTailwindcss,
+  React: SiReact,
+  TypeScript: SiTypescript,
+  JavaScript: SiJavascript,
+  PyTorch: SiPytorch,
+  NumPy: SiNumpy,
+  Pandas: SiPandas,
+  Seaborn: TbChartDots3,
+  Matplotlib: TbChartLine,
+  Ollama: SiOllama,
+  "Microsoft Azure": VscAzure,
+  Swift: SiSwift,
+  "React Native": SiReact,
+};
+
+const githubProfile = "https://github.com/shajan2008";
+
 const email = "shajan072008@gmail.com";
-
-const fieldNotes = [
-  {
-    label: "Learning",
-    title: "From web development to machine learning",
-    text: "I’m building my skills through hands-on projects, including web apps that solve everyday problems. I’m also studying machine learning and deep learning and looking for an internship where I can learn from an engineering team.",
-    tags: ["Web development", "Machine learning", "Deep learning"],
-  },
-  {
-    label: "Building",
-    title: "Campus software and NEYDRIX",
-    text: "I built On Duty Tracker for SRM Trichy so students can submit on-duty requests and faculty can review them. Alongside my college work, I’m building NEYDRIX, my company.",
-    tags: ["On Duty Tracker", "NEYDRIX"],
-  },
-  {
-    label: "Offline",
-    title: "What I do away from my projects",
-    text: "I play video games, read novels, and practice touch typing. I also watch anime, especially Detective Conan.",
-    tags: ["Detective Conan", "Video games", "Novels", "Touch typing"],
-  },
-];
-
-const workflow = [
-  { label: "Submit", text: "A student submits an on-duty request." },
-  { label: "Review", text: "A faculty member reviews the submitted request." },
-  { label: "Approve", text: "The faculty member can approve the request after reviewing it." },
-];
+const primaryLink = "group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-md bg-action px-5 py-3 text-sm font-bold text-action-ink hover:bg-action-hover";
+const textLink = "group inline-flex min-h-11 w-fit items-center gap-2.5 text-sm font-bold text-detective underline decoration-rule underline-offset-4 hover:text-signal hover:decoration-signal";
+const chip = "rounded-md border border-rule bg-paper px-3 py-1.5 text-sm text-muted";
 
 function ArrowUpRight() {
   return (
@@ -139,54 +224,18 @@ function Choice({
   onClick: () => void;
 }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-11 cursor-pointer rounded-sm border px-4 text-sm font-semibold ${active ? "border-file bg-file text-ink" : "border-blue-200/30 bg-panel text-slate-200 hover:border-file hover:text-paper"}`}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-11 min-w-11 max-w-full cursor-pointer rounded-md border px-3 py-2 text-sm font-semibold [overflow-wrap:anywhere] sm:px-4 ${active ? "border-action bg-action text-action-ink" : "border-rule bg-sheet text-ink hover:border-detective hover:text-detective"}`}>
       {children}
     </button>
   );
 }
 
-function CaseArtwork() {
+function GlassesSketch() {
   return (
-    <figure className="min-w-0 border border-blue-200/30 bg-panel p-2.5 shadow-[6px_6px_0_#050819] sm:p-3">
-      <svg aria-hidden="true" viewBox="0 0 580 350" className="block w-full bg-[#172d83]">
-        <defs>
-          <pattern id="halftone" width="7" height="7" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.2" fill="#090e20" />
-          </pattern>
-          <linearGradient id="case-lens" x2="1" y2="1">
-            <stop stopColor="#7daeff" stopOpacity=".86" />
-            <stop offset="1" stopColor="#203789" stopOpacity=".6" />
-          </linearGradient>
-        </defs>
-        <path d="M0 0h580v350H0z" fill="#203b9a" />
-        <path d="M0 0h320L50 350H0zm580 0v110L337 350H228z" fill="#375ad4" />
-        <path d="M0 0h580v350H0z" fill="url(#halftone)" opacity=".53" />
-        <path d="M0 144 78 204 0 175M0 80l143 111L0 121M0 23l166 149L0 64M580 16 407 146 580 55m0 29-145 88 145-49m0 31-136 42 136-11" fill="#a1bcff" opacity=".38" />
-        <circle cx="345" cy="139" r="108" fill="none" stroke="#9dbbff" strokeDasharray="4 7" opacity=".7" />
-        <circle cx="345" cy="139" r="92" fill="none" stroke="#9dbbff" opacity=".35" />
-        <path d="M0 311V226h27v-18h19v18h20v37h25v-56h36v-33h28v33h17v85h36v-58h46v33h30v-86h19v-24h11v24h19v53h27v-28h41v64h28v-89h47v31h24v-56h39v-16h14v16h22v-46h25v190H0z" fill="#111d4b" />
-        <path d="M0 311 580 263v87H0z" fill="#090e20" />
-        <path d="M0 311 580 263" stroke="#7597ff" strokeWidth="2" />
-        <path d="M52 241v26m67-37v30m27-64v62m85-7v34m77-86v28m73 0v21m71-42v44m60-61v55m48-94v70" fill="none" stroke="#ffd475" strokeWidth="4" strokeDasharray="3 8" opacity=".68" />
-        <g transform="rotate(-8 285 173)">
-          <path d="m99 161 35 12m307 0 35-12M257 173c20-13 36-13 55 0" fill="none" stroke="#090e20" strokeLinecap="round" strokeWidth="17" />
-          <path d="M124 151q60-21 125 0 13 4 12 21l-4 29q-4 30-39 33h-37q-43 0-51-32zm196 0q64-21 125 0l-6 51q-8 32-51 32h-37q-35-3-39-33l-4-29q-1-17 12-21z" fill="url(#case-lens)" stroke="#090e20" strokeWidth="10" strokeLinejoin="round" />
-          <path d="m142 177 90-22 11 5-98 25zm4 19 93-24m86 21 104-26m-100 42 96-24" fill="#fff8e7" stroke="#edf4ff" strokeWidth="3" opacity=".8" />
-          <path d="M153 145q42-11 82-1m98 1q50-15 91-2" fill="none" stroke="#fff8e7" strokeWidth="2" opacity=".8" />
-        </g>
-        <g transform="translate(328 235) rotate(-9)">
-          <path d="M49 21 10 5Q2 2 2 12v47q0 8 8 5l39-18m19-25L107 5q8-3 8 7v47q0 8-8 5L68 46" fill="#f34759" stroke="#090e20" strokeWidth="5" strokeLinejoin="round" />
-          <path d="m14 16 27 12m34 0 28-12" fill="none" stroke="#ffadb4" strokeWidth="2" />
-          <rect x="48" y="20" width="21" height="28" rx="4" fill="#ff6671" stroke="#090e20" strokeWidth="5" />
-        </g>
-        <path d="M500 55h30m-15-15v30m-20 4h11m-5-6v12M78 278h26m-13-13v26" stroke="#fff2c9" strokeWidth="2" />
-        <path d="M17 42V17h25m496 0h25v25M17 308v25h25m496 0h25v-25" fill="none" stroke="#fff2c9" strokeWidth="2" />
-      </svg>
-      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-2.5 font-mono text-sm text-blue-100">
-        <span className="font-semibold text-file">FIG. 01</span>
-        <span>Beika after dark</span>
-      </figcaption>
-    </figure>
+    <svg aria-hidden="true" viewBox="0 0 94 43" className="h-8 w-[4.4rem] shrink-0" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2">
+      <path d="m9 23-5-8m80 8 6-8M41 25q6-7 13-.5M10 19q15-7 30-1l1 10q-2 11-16 11T10 27zm45-1q14-6 29 0l-1 10q-2 11-16 11T54 27zM17 24l12-4m33 5 13-5" />
+      <path className="stroke-signal" d="m79 4 2 6m-8-4 3 4m11-2-2 3" />
+    </svg>
   );
 }
 
@@ -199,28 +248,28 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-8 sm:mb-10 lg:mb-12">
-      <p className="mb-3 flex items-center gap-3 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-file">
+      <p className="mb-3 flex items-center gap-3 font-mono text-sm font-semibold uppercase tracking-[0.12em] text-signal">
         <span className="h-0.5 w-7 shrink-0 bg-signal" />
         {eyebrow}
       </p>
-      <h1 className="max-w-3xl font-display text-5xl leading-[0.95] font-bold uppercase text-paper sm:text-6xl lg:text-7xl">
+      <h1 className="max-w-3xl font-display text-4xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] text-ink min-[400px]:text-5xl sm:text-6xl lg:text-7xl">
         {title}
       </h1>
     </div>
   );
 }
 
-function Portrait() {
+function Portrait({ copy }: { copy: Copy["about"] }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#10131b] md:aspect-[4/5]">
+    <div className="relative flex aspect-[6/7] w-full items-center justify-center overflow-hidden bg-note">
       {failed ? (
-        <span className="text-6xl font-semibold tracking-tight text-blue-300" role="img" aria-label="Shajan S initials">SS</span>
+        <span className="font-display text-6xl font-semibold tracking-tight text-detective" role="img" aria-label={copy.initials}>SS</span>
       ) : (
         <img
-          alt="Portrait of Shajan S"
-          className="h-full w-full object-cover object-[center_35%]"
+          alt={copy.portrait}
+          className="absolute inset-0 h-full w-full object-cover object-[center_56%]"
           src="/assets/photo.jpg"
           onError={() => setFailed(true)}
         />
@@ -229,82 +278,126 @@ function Portrait() {
   );
 }
 
-function AboutPage() {
+function PortraitCard({ copy, home = false }: { copy: Copy; home?: boolean }) {
+  return (
+    <figure className="relative mx-auto w-[calc(100%_-_1.5rem)] max-w-[19.5rem] rotate-2 border border-rule bg-sheet p-2.5 pb-0 shadow-paper-photo sm:p-3 sm:pb-0">
+      <span aria-hidden="true" className="absolute top-0 left-1/2 z-10 h-6 w-23 -translate-x-1/2 -translate-y-1/2 -rotate-7 bg-tape/85" />
+      <Portrait copy={copy.about} />
+      <figcaption className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 px-1 py-2.5">
+        <span className="font-display text-base font-semibold text-ink">Shajan S</span>
+        <span className="font-mono text-sm text-muted">{home ? copy.fandom : copy.about.profile}</span>
+      </figcaption>
+      {home && (
+        <span aria-hidden="true" className="absolute right-[-0.75rem] bottom-16 hidden -rotate-9 border border-rule bg-sheet px-3 py-2 text-detective shadow-paper-detail min-[360px]:block sm:right-[-1.75rem]">
+          <GlassesSketch />
+        </span>
+      )}
+    </figure>
+  );
+}
+
+function ResumeDownload({ language, label }: { language: Language; label: string }) {
+  const filename = `shajan-s-resume-${language}.pdf`;
+  return (
+    <a href={`/assets/${filename}`} download={filename} className="inline-flex min-h-11 max-w-full items-center justify-center gap-2.5 rounded-md border border-rule bg-sheet px-4 py-2 text-center text-sm font-bold text-detective hover:border-detective hover:bg-note">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0">
+        <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+      </svg>
+      <span>{label} <span className="rounded-sm border border-rule px-1.5 py-0.5 font-mono text-xs font-semibold text-muted">PDF</span></span>
+    </a>
+  );
+}
+
+function ProfileAside({ copy, language, home = false }: { copy: Copy; language: Language; home?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <PortraitCard copy={copy} home={home} />
+      <div className="mt-6 flex justify-center">
+        <ResumeDownload language={language} label={copy.downloadResume} />
+      </div>
+    </div>
+  );
+}
+
+function AboutPage({ copy, language }: { copy: Copy; language: Language }) {
   const [selected, setSelected] = useState(0);
+  const fieldNotes = copy.about.entries;
   const note = fieldNotes[selected];
 
   return (
     <section className="px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] md:items-start lg:gap-16">
           <div>
-            <SectionHeading eyebrow="File 01 / About" title="Meet Shajan S." />
-            <p className="max-w-2xl text-lg leading-relaxed text-slate-200 sm:text-xl">
-              I’m a second-year college student who builds web projects and studies machine learning. I like taking on projects that require skills I haven’t picked up yet.
+            <SectionHeading eyebrow={`${copy.file} 01 / ${copy.pages.about.label}`} title={copy.pages.about.title} />
+            <p className="max-w-2xl text-lg leading-relaxed text-ink sm:text-xl">
+              {copy.about.intro}
             </p>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
-              My first featured project here is On Duty Tracker, a tool for handling on-duty requests at SRM Trichy. I’m also building NEYDRIX and looking for an internship where I can contribute to real projects and get better at building software.
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
+              {copy.about.work}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {pages.filter(({ id }) => id === "projects" || id === "contact").map(({ id, label }) => (
-                <a href={pageHref(id)} key={id} className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-300/40 px-4 text-sm font-semibold text-blue-200 hover:bg-blue-300/10">
-                  {id === "projects" ? "See my work" : label}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                  <ArrowUpRight />
-                </a>
-              ))}
-            </div>
+            <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={`${primaryLink} mt-6`}>
+              {copy.about.seeWork}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
+            </a>
           </div>
-          <figure className="mx-auto w-full max-w-[24rem] -rotate-2 border border-blue-300/25 bg-paper p-3 shadow-[6px_6px_0_#284797] sm:p-4">
-            <Portrait />
-            <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pb-1">
-              <span className="text-sm font-extrabold text-ink">Shajan S</span>
-              <span className="font-mono text-sm text-[#264375]">PROFILE NO. 01</span>
-            </figcaption>
-          </figure>
+          <ProfileAside copy={copy} language={language} />
         </div>
         <div className="mt-12">
-          <section aria-labelledby="field-notes" className="border border-blue-300/25 border-l-4 border-l-file bg-panel p-5 sm:p-7">
-            <h2 id="field-notes" className="font-display text-3xl font-bold uppercase text-paper">Field notes</h2>
-            <div role="group" aria-label="Field note topics" className="mt-4 flex flex-wrap gap-2">
+          <section aria-labelledby="field-notes" className="max-w-3xl border border-rule border-l-4 border-l-signal bg-sheet p-5 sm:p-7">
+            <h2 id="field-notes" className="font-display text-3xl font-semibold text-ink">{copy.about.notes}</h2>
+            <div role="group" aria-label={copy.about.topics} className="mt-4 flex flex-wrap gap-2">
               {fieldNotes.map(({ label }, index) => (
-                <Choice key={label} active={selected === index} onClick={() => setSelected(index)}>{label}</Choice>
+                <Choice key={index} active={selected === index} onClick={() => setSelected(index)}>{label}</Choice>
               ))}
             </div>
             <div aria-live="polite" aria-atomic="true" className="mt-5">
-              <h3 className="text-lg font-semibold text-slate-100">{note.title}</h3>
-              <p className="mt-2 text-base leading-7 text-slate-300">{note.text}</p>
+              <h3 className="text-lg font-semibold text-ink">{note.title}</h3>
+              <p className="mt-2 text-base leading-7 text-muted">{note.text}</p>
               <ul className="mt-4 flex flex-wrap gap-2">
-                {note.tags.map((tag) => <li key={tag} className="rounded-full border border-white/15 px-3 py-1 text-sm text-blue-200">{tag}</li>)}
+                {note.tags.map((tag) => <li key={tag} className={chip}>{tag}</li>)}
               </ul>
             </div>
           </section>
         </div>
+        <section aria-labelledby="about-contact" className="mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule pt-5">
+          <h2 id="about-contact" className="font-display text-2xl font-semibold text-ink">{copy.pages.contact.title}</h2>
+          <a href={pageHref("contact", language)} target="_blank" rel="noopener noreferrer" className={textLink}>
+            {copy.pages.contact.label}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
+          </a>
+        </section>
       </div>
     </section>
   );
 }
 
-function SkillsExplorer() {
-  const [filter, setFilter] = useState("All");
-  const visibleSkills = filter === "All" ? skills : skills.filter(({ group }) => group === filter);
+function SkillsExplorer({ copy }: { copy: Copy["skills"] }) {
+  const [filter, setFilter] = useState<"all" | (typeof skills)[number]["group"]>("all");
+  const visibleSkills = skills.filter(({ group }) => filter === "all" || group === filter)
+    .map(({ group, items }) => ({ group, items: group === "spoken" ? copy.spoken : items }));
 
   return (
     <>
-      <div role="group" aria-label="Filter skills" className="mb-4 flex flex-wrap gap-2">
-        {["All", ...skills.map(({ group }) => group)].map((group) => (
-          <Choice key={group} active={filter === group} onClick={() => setFilter(group)}>{group}</Choice>
+      <div role="group" aria-label={copy.filter} className="mb-4 flex flex-wrap gap-2">
+        <Choice active={filter === "all"} onClick={() => setFilter("all")}>{copy.all}</Choice>
+        {skills.map(({ group }) => (
+          <Choice key={group} active={filter === group} onClick={() => setFilter(group)}>{copy.groups[group]}</Choice>
         ))}
       </div>
-      <p role="status" className="mb-4 text-sm text-slate-300">{visibleSkills.reduce((total, { items }) => total + items.length, 0)} skills shown</p>
+      <p role="status" className="mb-4 text-sm text-muted">{copy.count(visibleSkills.reduce((total, { items }) => total + items.length, 0))}</p>
       <div className="grid gap-4 md:grid-cols-2">
         {visibleSkills.map(({ group, items }) => (
-          <div className={`border border-blue-300/25 border-t-2 bg-panel p-5 sm:p-8 ${group === "Currently Learning" ? "border-t-signal" : "border-t-file"}`} key={group}>
-            <h2 className="mb-4 font-display text-3xl font-bold uppercase text-paper sm:mb-5">{group}</h2>
+          <div className={`min-w-0 border border-rule bg-sheet p-5 sm:p-7 ${group === "learning" ? "border-t-2 border-t-signal" : ""}`} key={group}>
+            <h2 className="mb-4 font-display text-3xl font-semibold [overflow-wrap:anywhere] text-ink sm:mb-5">{copy.groups[group]}</h2>
             <ul className="flex flex-wrap gap-2">
-              {items.map((item) => (
-                <li className="rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-sm text-slate-200" key={item}>{item}</li>
-              ))}
+              {items.map((item) => {
+                const Icon = group === "spoken" ? FaLanguage : skillIcons[item];
+                return (
+                  <li className={`${chip} inline-flex max-w-full items-center gap-2`} key={item}>
+                    {Icon && <Icon aria-hidden="true" focusable="false" className="size-4 shrink-0 text-detective" />}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
@@ -313,124 +406,89 @@ function SkillsExplorer() {
   );
 }
 
-function ProjectWalkthrough() {
+function ProjectWalkthrough({ copy }: { copy: Copy["projects"] }) {
   const [step, setStep] = useState(0);
+  const { workflow } = copy;
 
   return (
-    <div className="mt-6 border-t border-white/15 pt-5">
-      <h3 className="text-base font-semibold text-white">How a request works</h3>
-      <div role="group" aria-label="Request workflow steps" className="mt-3 flex flex-wrap gap-2">
+    <div className="mt-6 border-t border-rule pt-5">
+      <h3 className="text-base font-semibold text-ink">{copy.how}</h3>
+      <div role="group" aria-label={copy.steps} className="mt-3 flex flex-wrap gap-2">
         {workflow.map(({ label }, index) => (
-          <Choice key={label} active={step === index} onClick={() => setStep(index)}>{`${index + 1}. ${label}`}</Choice>
+          <Choice key={index} active={step === index} onClick={() => setStep(index)}>{`${index + 1}. ${label}`}</Choice>
         ))}
       </div>
-      <p aria-live="polite" aria-atomic="true" className="mt-3 text-sm leading-6 text-slate-200">{workflow[step].text}</p>
+      <p aria-live="polite" aria-atomic="true" className="mt-3 text-sm leading-6 text-muted">{workflow[step].text}</p>
     </div>
   );
 }
 
-function CopyEmail() {
-  const [status, setStatus] = useState("");
+function CopyEmail({ copy }: { copy: Copy["contact"] }) {
+  const [status, setStatus] = useState<"copied" | "copyError" | null>(null);
 
-  async function copy() {
+  async function copyAddress() {
     try {
       await navigator.clipboard.writeText(email);
-      setStatus("Email address copied.");
+      setStatus("copied");
     } catch {
-      setStatus("Couldn’t copy. You can select the address below.");
+      setStatus("copyError");
     }
   }
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <button type="button" onClick={copy} className="min-h-11 cursor-pointer rounded-lg border border-blue-200/60 px-4 text-sm font-semibold text-white hover:bg-blue-900">
-        Copy email address
+      <button type="button" onClick={copyAddress} className="min-h-11 cursor-pointer rounded-md border border-rule bg-sheet px-4 text-sm font-semibold text-detective hover:border-detective">
+        {copy.copy}
       </button>
-      <p role="status" className="text-sm text-blue-100">{status}</p>
+      <p role="status" className="text-sm text-muted">{status && copy[status]}</p>
     </div>
   );
 }
 
-function ProjectArtwork() {
+function ProjectArtwork({ copy }: { copy: Copy }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <figure className="flex min-w-0 flex-col justify-center gap-3 border-b border-blue-200/20 bg-[#182953] p-4 sm:p-6 md:border-r md:border-b-0">
+    <figure className="flex min-w-0 flex-col justify-center gap-3 bg-note p-4 sm:p-6">
       {failed ? (
-        <div className="grid aspect-video place-items-center border border-blue-200/25 bg-panel p-4 text-center text-sm text-blue-100">
-          Login screenshot unavailable.
+        <div className="grid aspect-video place-items-center border border-rule bg-sheet p-4 text-center text-sm text-muted">
+          {copy.projects.unavailable}
         </div>
       ) : (
         <img
-          alt="On Duty Tracker login page with Student, Mentor, and HOD sign-in tabs. The Student tab is selected."
+          alt={copy.projects.screenshotAlt}
           src="/assets/on-duty-tracker-login.webp"
           width={1600}
           height={909}
-          className="block h-auto w-full rounded-sm border border-blue-200/25"
+          className="block h-auto w-full rounded-sm border border-rule shadow-paper-detail"
           onError={() => setFailed(true)}
         />
       )}
-      <figcaption className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-sm text-blue-100">
-        <span className="font-semibold text-file">FIG. 01</span>
-        <span>Student portal · Login screen</span>
+      <figcaption className="flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-sm text-muted">
+        <span className="font-semibold uppercase text-signal">{copy.figure}</span>
+        <span>{copy.projects.screenshot}</span>
       </figcaption>
     </figure>
   );
 }
 
-type GithubProject = (typeof githubProjects)[number];
-
-function ProjectSketch({ artwork }: { artwork: GithubProject["artwork"] }) {
+function GithubCaseEntry({ project, copy }: { project: GithubProject; copy: Copy }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 240 120" className="mx-auto h-28 w-full max-w-64">
-      <path d="M21 31V15h16m166 0h16v16M21 89v16h16m166 0h16V89" fill="none" stroke="#7392d4" strokeWidth="1.5" />
-      {artwork === "records" ? (
-        <g fill="none" strokeWidth="2">
-          <rect x="53" y="29" width="134" height="70" rx="3" fill="#101b38" stroke="#7392d4" />
-          <path d="M53 47h134m-134 17h134M53 81h134m-94-34v52m52-52v52" stroke="#7392d4" />
-          <path d="M64 38h33m-33 17h13m-13 18h17m-17 17h11m31-35h23m-23 18h19m-19 17h25m28-35h15m-15 18h11m-11 17h15" stroke="#ffd475" strokeLinecap="round" />
-        </g>
-      ) : artwork === "kanban" ? (
-        <g fill="none" strokeWidth="2">
-          <path d="M48 34h38v62H48zm45 0h38v62H93zm45 0h38v62h-38z" fill="#101b38" stroke="#7392d4" />
-          <path d="M56 44h19m26 0h19m26 0h19" stroke="#a7c1ff" strokeLinecap="round" />
-          <path d="M56 55h22v11H56zm0 18h22v11H56zm45-18h22v11h-22z" fill="#304b8c" stroke="#7392d4" />
-          <circle cx="165" cy="72" r="26" fill="#101b38" stroke="#ffd475" />
-          <path d="M165 56v16l9 6" stroke="#ffd475" strokeLinecap="round" />
-        </g>
-      ) : (
-        <g fill="none" strokeWidth="2">
-          <path d="M65 27h92l17 17v54H65z" fill="#101b38" stroke="#7392d4" />
-          <path d="M157 27v17h17M78 43h44m-44 12h29m-29 15h29m-29 14h79" stroke="#7392d4" strokeLinecap="round" />
-          <path d="M116 76V65h8v11zm14 0V57h8v19zm14 0V49h8v27z" fill="#ffd475" stroke="#ffd475" />
-          <path d="M47 51h9m-9 9h9m127 10h10m-10 9h10" stroke="#a7c1ff" strokeLinecap="round" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
-function GithubProjectCard({ project }: { project: GithubProject }) {
-  return (
-    <article className="flex min-w-0 flex-col border border-blue-200/25 border-t-2 border-t-file bg-panel">
-      <div className="border-b border-blue-200/20 bg-[#182953] px-4 py-3">
-        <ProjectSketch artwork={project.artwork} />
-      </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className="font-mono text-sm font-semibold text-file">Case {project.number} / {project.category}</p>
-        <h3 className="mt-2 font-display text-3xl leading-none font-bold uppercase text-paper">{project.title}</h3>
-        <p className="mt-3 text-sm leading-6 text-slate-300">{project.description}</p>
-        <ul aria-label="Tech stack" className="mt-4 flex flex-wrap gap-2 pb-4">
-          {project.tools.map((tool) => (
-            <li key={tool} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-slate-200">{tool}</li>
-          ))}
+    <article className="grid items-start gap-x-5 gap-y-2 border-b border-rule px-4 py-5 sm:grid-cols-[5.75rem_minmax(0,1fr)_auto] sm:px-6 sm:py-6">
+      <p className="w-fit -rotate-3 rounded-sm border border-signal/35 px-2 py-1 font-mono text-sm font-semibold text-signal">
+        {copy.case} {project.number}
+      </p>
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-detective">{project.category}</p>
+        <h3 className="mt-1 font-display text-2xl leading-tight font-semibold [overflow-wrap:anywhere] text-ink sm:text-3xl">{project.title}</h3>
+        <p className="mt-2 max-w-[38rem] text-base leading-7 text-muted">{project.description}</p>
+        <ul aria-label={copy.projects.stack} className="mt-3 flex flex-wrap gap-x-2 gap-y-1">
+          {project.tools.map((tool) => <li key={tool} className={`${chip} bg-transparent py-1`}>{tool}</li>)}
         </ul>
-        <div className="mt-auto">
-          <a href={project.url} aria-label={`View ${project.title} on GitHub`} className="group inline-flex min-h-11 items-center gap-2 rounded-sm border border-file/50 px-3 text-sm font-semibold text-file hover:bg-file hover:text-ink">
-            View on GitHub <ArrowUpRight />
-          </a>
-        </div>
       </div>
+      <a href={project.url} aria-label={copy.projects.githubLabel(project.title)} className={textLink}>
+        {copy.projects.github} <ArrowUpRight />
+      </a>
     </article>
   );
 }
@@ -438,136 +496,172 @@ function GithubProjectCard({ project }: { project: GithubProject }) {
 export default function App() {
   const view = new URLSearchParams(window.location.search).get("view");
   const page = pages.find(({ id }) => id === view);
+  const [language, setLanguage] = useState(() => getLanguage(new URLSearchParams(window.location.search).get("lang")));
+  const copy = translations[language];
+  function localizeProject<T extends { title: string; category: string; description: string }>(project: T): T {
+    if (language === "en") return project;
+    const translated = Object.prototype.hasOwnProperty.call(projectTranslations[language], project.title)
+      ? projectTranslations[language][project.title]
+      : undefined;
+    return translated ? { ...project, ...translated } : project;
+  }
+  const featured = localizeProject(projectCatalog.featured);
+  const repositories = projectCatalog.repositories.map(localizeProject);
 
   useEffect(() => {
-    document.title = page ? `${page.label} | Shajan S` : "Shajan S | Portfolio";
-  }, [page]);
+    document.documentElement.lang = language;
+    document.title = page ? `${copy.pages[page.id].label} | Shajan S` : `Shajan S | ${copy.portfolio}`;
+  }, [copy, language, page]);
+
+  function changeLanguage(next: Language) {
+    const url = new URL(window.location.href);
+    if (next === "en") url.searchParams.delete("lang");
+    else url.searchParams.set("lang", next);
+    window.history.replaceState(window.history.state, "", url);
+    setLanguage(next);
+  }
 
   return (
-    <div className="flex min-h-screen flex-col bg-ink text-paper">
-      <header className="border-b border-blue-200/20 bg-[#0c142b]">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="border-b border-rule bg-sheet">
         <nav
-          aria-label="Main navigation"
-          className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-5 px-5 py-2 sm:px-8 lg:px-12"
+          aria-label={copy.navigation}
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 sm:gap-x-4 sm:px-8 lg:px-10"
         >
           <a
-            href="?"
+            href={pageHref(undefined, language)}
             aria-current={!page ? "page" : undefined}
-            className="inline-flex min-h-11 items-center gap-2 font-display text-2xl font-bold uppercase tracking-wide text-paper hover:text-file"
+            className="inline-flex min-h-11 items-center gap-1.5 font-display text-xl font-semibold tracking-tight whitespace-nowrap text-ink hover:text-signal min-[360px]:gap-2 min-[360px]:text-2xl"
           >
             <BowTie /> Shajan S
           </a>
-          <div className="flex flex-wrap items-center gap-x-3 text-sm font-medium sm:gap-x-6">
+          <div className="order-last flex w-full flex-wrap items-center justify-between gap-x-1 text-sm font-semibold sm:justify-start sm:gap-x-4 md:order-0 md:w-auto md:gap-x-6">
             {pages.map((item) =>
               page?.id === item.id ? (
-                <span key={item.id} aria-current="page" className="inline-flex min-h-11 items-center px-1 text-file underline underline-offset-8">
-                  {item.label}
+                <span key={item.id} aria-current="page" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-signal underline underline-offset-8">
+                  {copy.pages[item.id].label}
                 </span>
               ) : (
-                <a key={item.id} className="inline-flex min-h-11 items-center px-1 text-slate-300 hover:text-white hover:underline hover:underline-offset-8" href={pageHref(item.id)}>
-                  {item.label}<span className="sr-only"> (opens in a new tab)</span>
+                <a key={item.id} className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 text-muted hover:text-signal hover:underline hover:underline-offset-8" href={pageHref(item.id, language)} target="_blank" rel="noopener noreferrer">
+                  {copy.pages[item.id].label}<span className="sr-only">{copy.opensTab}</span>
                 </a>
               ),
             )}
           </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle label={copy.darkMode} />
+            <LanguagePicker language={language} label={copy.language} onChange={changeLanguage} />
+          </div>
         </nav>
       </header>
 
-      <main className="flex-1 bg-[radial-gradient(ellipse_at_90%_0%,#182854_0%,transparent_55%)]">
+      <main className="flex-1">
         {!page && (
-        <section
-          className="px-5 py-10 sm:px-8 sm:py-14 lg:px-12 lg:py-16"
-        >
-          <div className="mx-auto w-full max-w-7xl">
-            <div className="grid items-center gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
-              <div>
-                <p className="mb-5 inline-flex items-center gap-2 border-l-4 border-signal bg-file px-3 py-1.5 font-mono text-sm font-bold uppercase tracking-wide text-ink">The portfolio files</p>
-                <h1 className="font-display text-[clamp(4rem,10vw,9rem)] leading-[0.8] font-extrabold uppercase text-paper">
-                  Shajan S<span className="text-signal">.</span>
-                </h1>
-                <p className="mt-6 max-w-md text-base leading-7 text-slate-200 sm:text-lg">
-                  A second-year college student building web projects and exploring machine learning.
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+            <section aria-labelledby="home-title" className="grid items-center gap-8 py-10 sm:gap-10 sm:py-12 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] md:py-16 lg:gap-16 lg:py-20">
+              <div className="min-w-0">
+                <p className="mb-5 inline-flex items-center gap-2 font-mono text-sm font-medium leading-6 text-detective">
+                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-signal" /> {copy.internships}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <a href={pageHref("projects")} className="group inline-flex min-h-11 items-center gap-3 rounded-sm bg-file px-5 py-3 text-sm font-extrabold text-ink hover:bg-paper">
-                    View projects<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight />
+                <h1 id="home-title" className="font-display leading-none font-semibold tracking-tight">
+                  <span className="mb-2 block text-3xl font-medium tracking-normal text-detective italic sm:text-4xl">{copy.hello}</span>
+                  <span className="text-[clamp(3rem,14vw,3.65rem)] sm:text-[clamp(3.65rem,8.2vw,7.4rem)]">Shajan S<span aria-hidden="true" className="text-signal">.</span></span>
+                </h1>
+                <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted sm:text-xl">{copy.introduction}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={primaryLink}>
+                    {copy.viewProjects}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
                   </a>
-                  <p className="flex items-center gap-2 text-sm text-blue-100"><span aria-hidden="true" className="size-2 bg-signal" /> Open to internships</p>
+                  <a href={pageHref("about", language)} target="_blank" rel="noopener noreferrer" className={textLink}>
+                    {copy.pages.about.label}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
+                  </a>
                 </div>
+                <p className="mt-7 flex items-center gap-3 font-display text-lg leading-relaxed text-signal italic">
+                  <span aria-hidden="true" className="h-px w-6 shrink-0 bg-signal" /> {copy.motto}
+                </p>
               </div>
-              <CaseArtwork />
-            </div>
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-b border-blue-200/30 pb-3 sm:mt-14">
-              <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-paper">File index</h2>
-              <p className="text-sm text-blue-100">Pages open in a new tab.</p>
-            </div>
-            <nav aria-label="Explore the portfolio" className="mt-4 grid gap-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
-              {pages.map((item) => (
-                <a key={item.id} href={pageHref(item.id)} className="group border border-blue-200/25 border-t-2 border-t-[#597bd2] bg-panel p-4 hover:border-file hover:bg-[#202f57] sm:p-5">
-                  <span className="flex items-center justify-between gap-2 text-file">
-                    <span className="font-mono text-sm">FILE {item.number}</span>
-                    <ArrowUpRight />
-                  </span>
-                  <span className="mt-2 block font-display text-3xl font-bold uppercase text-paper">{item.label}</span>
-                  <span className="mt-1 block text-sm text-slate-300">{item.summary}</span>
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ))}
-            </nav>
+              <ProfileAside copy={copy} language={language} home />
+            </section>
+            <section aria-labelledby="home-work" className="border-t border-rule pb-12 pt-7 sm:pb-16 sm:pt-9">
+              <h2 id="home-work" className="mb-5 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{copy.pages.projects.title}</h2>
+              <article className="grid items-stretch overflow-hidden border border-rule bg-sheet md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                <div className="self-center p-5 sm:p-8 lg:p-9">
+                  <p className="font-mono text-sm font-semibold text-signal">{copy.case} {featured.number} / {featured.category}</p>
+                  <h3 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{featured.title}</h3>
+                  <p className="mt-3 max-w-md text-base leading-7 text-muted">{featured.description}</p>
+                  <a href={pageHref("projects", language)} target="_blank" rel="noopener noreferrer" className={`${textLink} mt-2`}>
+                    {copy.readCase}<span className="sr-only">{copy.opensTab}</span><ArrowUpRight />
+                  </a>
+                </div>
+                <ProjectArtwork copy={copy} />
+              </article>
+            </section>
           </div>
-        </section>
         )}
 
-        {page?.id === "about" && <AboutPage />}
+        {page?.id === "about" && <AboutPage copy={copy} language={language} />}
 
         {page?.id === "skills" && (
         <section
           className="px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
         >
-          <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-6xl">
             <SectionHeading
-              eyebrow="File 02 / Skills"
-              title="Skills & tools"
+              eyebrow={`${copy.file} ${page.number} / ${copy.pages.skills.label}`}
+              title={copy.pages.skills.title}
             />
-            <SkillsExplorer />
+            <SkillsExplorer copy={copy.skills} />
           </div>
         </section>
         )}
 
         {page?.id === "projects" && (
-        <section
-          className="px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
-        >
-          <div className="mx-auto max-w-7xl">
-            <SectionHeading
-              eyebrow="File 03 / Projects"
-              title="Selected work"
-            />
-            <article className="grid overflow-hidden border border-blue-200/25 border-t-2 border-t-file bg-panel md:grid-cols-2">
-              <ProjectArtwork />
-              <div className="self-center p-6 sm:p-9 lg:p-12">
-                <p className="font-mono text-sm font-semibold text-file">Case 01 / Campus workflow</p>
-                <h2 className="mt-3 font-display text-4xl font-bold uppercase text-paper">On Duty Tracker</h2>
-                <p className="mt-3 text-base leading-7 text-slate-300">
-                  Built for SRM Trichy so students can submit on-duty requests for faculty to review and approve.
-                </p>
-                <ul aria-label="Tech stack" className="mt-6 flex flex-wrap gap-2">
-                  {projectTools.map((tool) => (
-                    <li className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-slate-200" key={tool}>{tool}</li>
+        <section className="px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-8 grid items-center gap-6 sm:mb-12 md:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12">
+              <div className="min-w-0">
+                <p className="mb-3 font-mono text-sm font-semibold uppercase tracking-[0.12em] text-signal">{copy.projects.notebook} / {copy.file} {page.number}</p>
+                <h1 className="font-display text-4xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] text-ink min-[400px]:text-5xl sm:text-6xl lg:text-7xl">{copy.pages.projects.title}</h1>
+                <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">{copy.projects.intro}</p>
+              </div>
+              <aside className="w-fit max-w-full rotate-2 border border-rule bg-note px-5 py-3 shadow-paper-offset md:justify-self-end">
+                <div className="flex items-center gap-3 text-detective">
+                  <GlassesSketch />
+                  <p className="font-mono text-sm font-semibold text-signal">{copy.fandom}</p>
+                </div>
+                <p className="mt-1.5 font-display text-base text-ink italic">{copy.motto}</p>
+              </aside>
+            </div>
+            <article className="grid overflow-hidden border border-rule bg-sheet md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+              <ProjectArtwork copy={copy} />
+              <div className="min-w-0 self-center p-6 sm:p-9 lg:p-12">
+                <p className="inline-block border-b border-signal/35 pb-1 font-mono text-sm font-semibold text-signal">{copy.projects.featured} · {copy.case} {featured.number}</p>
+                <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink">{featured.title}</h2>
+                <p className="mt-3 text-base leading-7 text-muted"><strong className="text-ink">{copy.projects.context}:</strong> {copy.projects.contextNote}</p>
+                <ul aria-label={copy.projects.stack} className="mt-4 flex flex-wrap gap-2">
+                  {featured.tools.map((tool) => (
+                    <li className={chip} key={tool}>{tool}</li>
                   ))}
                 </ul>
-                <ProjectWalkthrough />
+                <ProjectWalkthrough copy={copy.projects} />
               </div>
             </article>
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-blue-200/25 pb-2">
-              <h2 className="font-display text-3xl font-bold uppercase text-paper">More from GitHub</h2>
-              <a href={`${githubProfile}?tab=repositories`} className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-file hover:text-paper hover:underline">
-                All repositories <ArrowUpRight />
-              </a>
-            </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {githubProjects.map((project) => <GithubProjectCard key={project.url} project={project} />)}
-            </div>
+            <section aria-labelledby="github-cases" className="mt-12 sm:mt-16">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                <div>
+                  <h2 id="github-cases" className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{copy.projects.more}</h2>
+                  <p className="mt-2 font-mono text-sm text-muted">{copy.projects.caseCount(repositories.length)}</p>
+                </div>
+                <a href={`${githubProfile}?tab=repositories`} className={textLink}>
+                  {copy.projects.all} <ArrowUpRight />
+                </a>
+              </div>
+              <ul role="list" className="border-x border-t border-rule bg-sheet">
+                {repositories.map((project) => (
+                  <li key={project.url}><GithubCaseEntry project={project} copy={copy} /></li>
+                ))}
+              </ul>
+            </section>
           </div>
         </section>
         )}
@@ -576,24 +670,23 @@ export default function App() {
         <section
           className="px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
         >
-          <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="File 04 / Contact" title="Let’s get in touch." />
+          <div className="mx-auto max-w-6xl">
+            <SectionHeading eyebrow={`${copy.file} ${page.number} / ${copy.pages.contact.label}`} title={copy.pages.contact.title} />
             <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end md:gap-10">
               <div>
-                <p className="max-w-xl text-base leading-7 text-blue-100">
-                  I&apos;m currently looking for internship opportunities.
-                  Reach out to start a conversation.
+                <p className="max-w-xl text-lg leading-7 text-muted">
+                  {copy.contact.intro}
                 </p>
               </div>
               <a
-                className="group inline-flex w-fit items-center gap-3 rounded-sm bg-file px-6 py-3.5 text-sm font-extrabold text-ink hover:bg-paper"
+                className={primaryLink}
                 href={`mailto:${email}`}
               >
-                Email me
+                {copy.contact.emailMe}
                 <ArrowUpRight />
               </a>
             </div>
-            <CopyEmail />
+            <CopyEmail copy={copy.contact} />
             <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-3">
               {[
                 ["Email", email, `mailto:${email}`],
@@ -601,17 +694,17 @@ export default function App() {
                 ["LinkedIn", "linkedin.com/in/shajan-s-31424a3b4", "https://www.linkedin.com/in/shajan-s-31424a3b4"],
               ].map(([label, value, href]) => (
                 <a
-                  className="group min-w-0 border border-blue-300/30 bg-panel px-4 py-4 hover:border-file hover:bg-[#202f57] sm:px-5 sm:py-5"
+                  className="group min-w-0 border border-rule bg-sheet p-4 hover:border-detective hover:bg-note sm:p-5"
                   href={href}
                   key={label}
                   rel={label === "Email" ? undefined : "noopener noreferrer"}
                   target={label === "Email" ? undefined : "_blank"}
                 >
-                  <p className="flex items-center justify-between gap-2 text-sm font-semibold text-blue-100">
-                    <span>{label}{label !== "Email" && <span className="sr-only"> (opens in a new tab)</span>}</span>
+                  <p className="flex items-center justify-between gap-2 text-sm font-semibold text-detective">
+                    <span>{label === "Email" ? copy.contact.email : label}{label !== "Email" && <span className="sr-only">{copy.opensTab}</span>}</span>
                     <ArrowUpRight />
                   </p>
-                  <p className="mt-2 text-sm font-medium text-white [overflow-wrap:anywhere]">
+                  <p className="mt-2 text-sm font-medium text-muted [overflow-wrap:anywhere]">
                     {value}
                   </p>
                 </a>
@@ -622,10 +715,10 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-blue-200/20 bg-[#0c142b] px-5 py-4 sm:px-8 lg:px-12">
-        <div className="mx-auto flex min-h-11 max-w-7xl flex-wrap items-center justify-between gap-x-4 text-sm text-slate-300">
+      <footer className="border-t border-rule bg-sheet px-5 py-4 sm:px-8 lg:px-12">
+        <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center justify-between gap-x-4 text-sm text-muted">
           <p>© {new Date().getFullYear()} Shajan S</p>
-          {page && <a className="inline-flex min-h-11 items-center hover:text-white hover:underline" href="?">← Portfolio home</a>}
+          {page && <a className={textLink} href={pageHref(undefined, language)}>← {copy.home}</a>}
         </div>
       </footer>
     </div>
