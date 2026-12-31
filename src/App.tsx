@@ -6,7 +6,7 @@ import { TbChartDots3, TbChartLine } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 import { projectCatalog, type GithubProject } from "./projectCatalog";
 import { languages, projectTranslations, translations, type Copy, type Language } from "./locale";
-import { Analytics } from "@vercel/analytics/next";
+import { Analytics } from "@vercel/analytics/react"
 
 const pages = [
   { id: "about", number: "01" },
